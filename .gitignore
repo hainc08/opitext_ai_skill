@@ -1,0 +1,6 @@
+.v2-staging/
+__pycache__/
+.venv/
+*.pyc
+dist/
+build/
