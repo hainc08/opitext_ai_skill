@@ -33,13 +33,14 @@ Nguồn: công cụ MCP local `optitex` đang cài trên máy dev (`admin-pc`), 
 | `@CHANGESEAM` | Change Seam Values | 7 tham số | OBSERVED-SCHEMA |
 | `@RESEAM` | Reseam | 1 tham số | OBSERVED-SCHEMA |
 | `@SAVE` (PDS) | Save style as pds/pdl | 4 tham số | OBSERVED-SCHEMA |
-| `@EXPORT` (PDS) | Export | 18 tham số | OBSERVED-SCHEMA |
+| `@EXPORT` (PDS) | Export | `/FILE`, `/FORMAT` ∈ {DXF, AAMA, ASTM, CADL, IGES, XML, LEATHER, VIRTEK, AI}, `/XSC`, `/YSC`, `/SZ` ALL/VISIBLE… (18 tham số) | OBSERVED-SCHEMA |
+| `@OPEN` (PDS) | Open PDS file | 1 tham số | OBSERVED-SCHEMA |
 
 ### Ghi chú quan trọng
-- Trên máy đã có một MCP local tên `optitex` (thư mục làm việc `C:\Users\Admin\work\pattern_pilot\runtime`) với các công cụ như `run_optitex_batch`, `read_pattern_info` (xuất DXF-AAMA để đọc kích thước mảnh), `compare_patterns`, `resize_pattern`. Đây **không thuộc repo này**; quan hệ với dự án cần người dùng xác nhận (xem câu hỏi Q2 trong `implementation-plan.md`). Không được coi các công cụ đó là adapter đã kiểm chứng.
+- Trên máy đã có một MCP local tên `optitex` (thư mục làm việc `C:\Users\Admin\work\pattern_pilot\runtime`) với các công cụ như `run_optitex_batch`, `read_pattern_info` (xuất DXF-AAMA để đọc kích thước mảnh), `compare_patterns`, `resize_pattern`. Đây **không thuộc repo này**; quan hệ với dự án cần người dùng xác nhận (xem câu hỏi Q2 trong `10-implementation-plan.md`). Không được coi các công cụ đó là adapter đã kiểm chứng.
 - Có schema batch chính thức ⇒ hướng "native command adapter" khả thi hơn UI automation cho Runner. Nhưng việc chuyên gia thao tác bằng UI không tự sinh ra lệnh batch; ánh xạ thao tác → lệnh là bước admin + AI làm ở Skill Lab, phải được kiểm chứng.
 
-## 2. Spike cần làm (M0.5 và M5)
+## 2. Spike cần làm (Phase 2 — Optitex MCP PoC)
 
 | ID | Câu hỏi | Cách thu bằng chứng | Bằng chứng cần lưu |
 |---|---|---|---|
@@ -51,6 +52,7 @@ Nguồn: công cụ MCP local `optitex` đang cài trên máy dev (`admin-pc`), 
 | CP-06 | Chụp vùng cửa sổ PDS (canvas OpenGL/DirectX?) bằng PrintWindow vs BitBlt | Script thử 3 cách, kiểm che khuất | ảnh mẫu (dùng file không mật) |
 | CP-07 | Locale/đơn vị/DPI của máy chuyên gia | Hỏi + chụp About/Preferences | bảng profile |
 | CP-08 | PDS có log/lịch sử lệnh khi thao tác UI không (giúp map UI → lệnh)? | Tìm trong Preferences/thư mục user; hỏi nhà cung cấp | kết quả, đường dẫn |
+| CP-10 | Optitex SDK/API chính thức (ưu tiên 1) có tồn tại và được cấp quyền không? | Hỏi công ty/nhà cung cấp; tìm tài liệu trong thư mục cài đặt | tài liệu, giấy phép |
 | CP-09 | Hook chuột/phím mức thấp + SetWinEventHook có hoạt động khi PDS chạy (quyền, UAC)? | Prototype trong spike M1 trên demo + PDS | log sự kiện đã lọc |
 
 Kết quả từng spike được ghi vào mục 3 bên dưới, kèm ngày, máy, người thực hiện.

@@ -1,45 +1,42 @@
-# CLAUDE.md — Optitex AI Skill Studio
+# CLAUDE.md — AI Skill Studio (Optitex)
 
-Bạn (Claude Code) là **Lead Architect / Lead Developer** của dự án này.
+Bạn (Claude Code) là **Lead Architect / Lead Developer**: kiến trúc, triển khai, MCP, sinh Skill.
 
 ## Nguồn sự thật (đọc theo thứ tự)
-1. `00-PRODUCT-SPEC.md` — spec canonical. FR-01…FR-15 và Gate A/B/C là tiêu chí nghiệm thu. Không sửa spec nếu người dùng chưa duyệt.
-2. `01-EXECUTION-PROMPTS.md` — quy trình giữa các agent (Prompt A–H).
-3. `docs/architecture.md`, `docs/decisions/*.md` — kiến trúc và ADR đã duyệt.
-4. `docs/backlog.md`, `docs/test-matrix.md`, `docs/status.md` — kế hoạch, ma trận test, trạng thái hiện tại.
-5. `docs/capability-probe.md` — những gì ĐÃ xác minh về Optitex trên máy thật. Chỉ dùng lệnh/khả năng có trong file này.
+1. `docs/00-product-spec-v2.md` — spec canonical V2 (FR-01…FR-28, Gate A/B/C). `00-PRODUCT-SPEC.md` ở gốc là v0.1, chỉ để tham khảo lịch sử.
+2. `docs/01-business-workflow.md` — 6 bước, vòng đời Skill.
+3. `docs/02-system-architecture.md` + `docs/decisions/*.md`.
+4. Spec chi tiết: `03` UI, `04` DB, `05` MCP tool, `06` Recorder, `07` Learning, `08` Skill format, `09` testing.
+5. `docs/10-implementation-plan.md`, `docs/11-project-backlog.md`, `docs/12-project-status.md`.
+6. `docs/capability-probe.md` — CHỈ dùng khả năng Optitex có bằng chứng ở đây.
+7. `01-EXECUTION-PROMPTS.md` — quy trình agent (Prompt B áp dụng theo Phase V2).
 
-Nếu các tài liệu mâu thuẫn: dừng lại và hỏi, không tự chọn.
+Tài liệu mâu thuẫn → dừng và hỏi.
 
-## Trạng thái dự án
-- Phase 0 (plan) đang chờ người dùng duyệt. **Chưa được viết code ứng dụng** cho đến khi `docs/status.md` ghi "Implementation Plan: APPROVED".
-- Mỗi lần chỉ triển khai MỘT milestone (Prompt B), trên branch `feat/<milestone>`.
+## Trạng thái
+- Phase 0 V2 chờ duyệt. **Không viết code ứng dụng** cho tới khi `docs/12-project-status.md` ghi plan V2 = APPROVED.
+- Mỗi lần chỉ làm MỘT phase, branch tách từ `feature/ai-skill-studio-v2` (vd `feat/phase-1-foundation`).
 
 ## Quy tắc bắt buộc
-- Trả lời người dùng bằng tiếng Việt. Code, tên biến, commit message bằng tiếng Anh. UI tiếng Việt.
-- Không bịa API Optitex, menu ID, COM/SDK interface, kết quả test hoặc log native. Không có bằng chứng → ghi `NOT TESTED` hoặc `BLOCKED`, không ghi `PASS`.
-- Máy chuyên gia: offline, không API key, không đăng nhập AI.
-- Recorder chỉ ghi target đã chọn (PID + HWND + foreground + client area). Không ghi text gõ tự do, clipboard, password, desktop ngoài target. Mất focus/trạng thái lạ → tự pause.
-- Không thực thi output của AI. Workflow chỉ gồm lệnh trong whitelist, có pre/postcondition, dry-run, xác nhận người dùng, emergency stop.
-- Không ghi đè/sửa file thiết kế gốc; chỉ làm trên bản sao trong sandbox; kiểm hash nguồn trước/sau.
-- Không bypass license Optitex, không đóng gói binary Optitex.
-- Đúng hình học = verifier hình học (DXF/PDS parser đã kiểm chứng) hoặc chuyên gia duyệt. Screenshot giống nhau ≠ đúng kích thước.
-- Không gửi file thiết kế/ảnh lên cloud/AI khi chưa có phê duyệt rõ ràng.
+- Trả lời người dùng tiếng Việt. Code/commit tiếng Anh. UI tiếng Việt.
+- Không bịa Optitex API/SDK/menu/MCP capability, kết quả test, log native. Không có bằng chứng → `NOT TESTED`/`BLOCKED`.
+- Ghi thao tác: offline, không cần API key; chỉ cửa sổ được phép; không ghi mật khẩu, clipboard, text gõ tự do, app khác; tự pause khi mất focus/trạng thái lạ.
+- Pixel ≠ tọa độ CAD khi chưa xác minh hệ tọa độ và tỉ lệ.
+- Không gửi dữ liệu thiết kế lên cloud khi chưa có Consent.
+- Không thực thi code/script do AI sinh hoặc từ package. Workflow chỉ dùng command whitelist; MCP tool live chỉ khi VERIFIED + confirmation token.
+- Không tự approve/publish Skill. Không sửa file gốc (sandbox + hash). Không bypass license, không đóng gói binary Optitex.
+- Đúng hình học = verifier đã kiểm chứng hoặc chuyên gia; screenshot không phải bằng chứng kích thước.
+- Không mở rộng sang SaaS/AutoCAD trong MVP (chỉ interface).
 
-## Quy ước kỹ thuật (đề xuất, chờ duyệt ở ADR-0001)
-- Python 3.12, PySide6, pydantic v2 + JSON Schema, SQLite, pytest (+ pytest-qt), ruff, pyright.
-- Layout: `src/studio/{ui,domain,capture,storage,packages,analysis,skills,runner,adapters/{demo,windows_ui,optitex}}`.
-- `domain/` không import Qt, Win32 hay adapter. Mọi native API đi qua interface + fake cho test cross-platform.
-- Native test đặt trong `tests/windows/`, đánh dấu `@pytest.mark.windows`; chỉ chạy trên Windows thật.
-- Commit nhỏ, mỗi PR một mục backlog. Cập nhật `docs/status.md` cuối mỗi PR.
+## Quy ước kỹ thuật (ADR-0001..0003, PROPOSED)
+- Python 3.12, PySide6, pydantic v2 + JSON Schema, SQLite, MCP Python SDK (stdio), keyring, pytest/pytest-qt/hypothesis, ruff, pyright, PyInstaller.
+- Code trong `src/ai_skill_studio/{core,ui,mcp,adapters,recorder,learning,providers,skills,workflow,execution,validation,security,storage}`.
+- Module không import `ui`. Win32 chỉ trong `recorder/capture/win32`, `adapters/*`, `mcp/servers/*/backends`.
+- Test native: marker `windows`; Optitex: marker `optitex`. CI không gọi AI API.
+- PR nhỏ theo ID backlog; cập nhật `docs/12-project-status.md` mỗi PR.
 
-## Lệnh (sẽ điền khi M1 tạo toolchain)
-- Cài đặt: `TBD`
-- Test: `TBD`
-- Lint: `TBD`
+## Lệnh (điền ở Phase 1)
+- Setup: `TBD` · Test: `TBD` · Lint/type: `TBD` · Build: `TBD`
 
-## Phân công agent
-- Claude Code: kiến trúc, triển khai, Skill đầu tiên (Prompt A, B, F, G).
-- Codex: review và test độc lập (Prompt C) — xem `AGENTS.md`.
-- Gemini: phân tích bài học, test nghiệp vụ (Prompt D, E) — xem `GEMINI.md`.
-- Không để hai agent sửa cùng branch/file cùng lúc.
+## Phân công
+Claude Code (lead, Prompt B/F/G) · Codex (review, security, test, fix — `AGENTS.md`) · Gemini (video/ảnh, rule, test nghiệp vụ — `GEMINI.md`). Không hai agent sửa cùng file trên cùng branch đồng thời; mọi thay đổi qua Git + review.
